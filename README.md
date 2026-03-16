@@ -1,122 +1,95 @@
-# One Pace Jellyfin Integration
+# jellyfin-plugin-onepace — port para Jellyfin 10.11.6
 
-This [Jellyfin](https://jellyfin.org/) plugin provides metadata and cover art integration for the [One Pace](https://onepace.net/) project.
+Plugin de metadatos y carátulas para el proyecto [One Pace](https://onepace.net/).  
+Port del original de [jwueller](https://github.com/jwueller/jellyfin-plugin-onepace) adaptado a la API de **Jellyfin 10.11.x**.
 
-> **If you encounter any issues, please try the [troubleshooting steps](#Troubleshooting) first.**
+---
 
+## Cambios respecto al original (compatibilidad 10.11)
 
-## What does it look like?
+| Área | Original (10.8/10.9) | Esta versión (10.11.6) |
+|---|---|---|
+| Paquetes NuGet | `Jellyfin.Controller ~10.8` | `Jellyfin.Controller 10.11.6` |
+| Target Framework | `net6.0` | `net8.0` |
+| Registro de servicios | `IServerEntryPoint` (obsoleto) | `IPluginServiceRegistrator` |
+| HTTP clients | `HttpClient` manual | `IHttpClientFactory` (named clients) |
+| Regex | `new Regex(...)` | `[GeneratedRegex]` source generators |
+| PersonInfo.Type | `string` setter (eliminado 10.9) | No se usa (no afecta a este plugin) |
+| Base de datos | Raw SQLite | EF Core (no afecta a providers) |
 
-### Series overview
+---
 
-![Series Overview](docs/series.png)
+## Requisitos
 
+- .NET 8 SDK
+- Jellyfin 10.11.6 (no compatible con versiones anteriores a 10.10)
 
-### Arc/season overview
+---
 
-![Arc Overview](docs/arc.png)
+## Compilar
 
-
-## Installation
-
-1. Configure the [@jwueller Jellyfin Plugin Repository](https://github.com/jwueller/jellyfin-repository)
-2. Install the "One Pace" plugin from the catalog
-
-
-### Configure the library
-
-Make sure you have a library of content type "Shows". You can use an existing one or create a new one like this:
-
-1. Go to: Dashboard - Libraries - Add Media Library
-2. Set "Content Type" to "Shows"
-3. Pick your library folder (e.g. `/media/anime`)
-
-Enable the "One Pace" downloaders you want to use (most likely all of them) and move them to the top if they aren't already to ensure they take priority:
-
-* Metadata downloaders (TV Shows)
-* Metadata downloaders (Seasons)
-* Metadata downloaders (Episodes)
-* Image fetchers (TV Shows)
-* Image fetchers (Seasons)
-* Image fetchers (Episodes)
-
-If the library was previously scanned, you might have to manually identify or refresh series metadata.
-
-Note that the One Pace project currently doesn't have any series cover art, so you might have to either manually upload some, or enable a different provider like AniList or AniDB to fetch some for the regular One Piece series.
-
-
-## Library folder structure
-
-This integration is designed to work directly with the released files from the One Pace project.
-
-* Paths containing "One Pace" will be scanned.
-* Arcs are matched by filename manga chapter range, title or number. You can use empty folders as placeholders for unreleased arcs.
-* Episodes are matched by filename CRC-32, manga chapter range or title.
-
-
-### Example
-
-```plain
-/media/anime/                                    <- library
-├── One Pace                                     <- series
-│   ├── [One Pace][1-7] Romance Dawn [1080p]     <- arc/season
-│   │   ├── [One Pace][1] Romance Dawn 01 [1080p][D767799C].mkv
-│   │   ├── [One Pace][2] Romance Dawn 02 [1080p][04A43CEF].mkv
-│   │   ├── [One Pace][3-5] Romance Dawn 03 [1080p][C7CA5080].mkv
-│   │   └── [One Pace][5-7] Romance Dawn 04 [1080p][09DD81D3].mkv
-│   ├── [One Pace][8-21] Orange Town [1080p]     <- arc/season
-│   │   ├── [One Pace][11-16] Orange Town 02 [480p][3D7957D8].mkv
-│   │   ├── [One Pace][17-21] Orange Town 03 [480p][800263CF].mkv
-│   │   └── [One Pace][8-11] Orange Town 01 [480p][A2F5F372].mkv
-│   ├── [One Pace][23-41] Syrup Village [480p]   <- arc/season
-│   │   ├── [One Pace][23-25] Syrup Village 01 [480p][B19F374A].mkv
-│   │   ├── [One Pace][26-27] Syrup Village 02 [480p][7EE6C65F].mkv
-│   │   ├── [One Pace][28-30] Syrup Village 03 [480p][C2C0A86A].mkv
-│   │   ├── [One Pace][31-34] Syrup Village 04 [480p][FD399699].mkv
-│   │   ├── [One Pace][35-39] Syrup Village 05 [480p][5498C538].mkv
-│   │   └── [One Pace][40-41] Syrup Village 06 [480p][D1742A98].mkv
-...
+```bash
+chmod +x build.sh
+./build.sh
 ```
 
+El DLL se genera en `dist/JWueller.Jellyfin.OnePace.dll`.
 
-## Troubleshooting
+---
 
-### Arcs/seasons are not detected correctly
+## Instalar
 
-You might be missing a series-folder. To ensure that your folder structure is correct, please follow these steps:
+1. **Para Jellyfin.**
 
-1. Note down the folder path for the library you configured this plugin for.
-2. Ensure that the library folder contains _one folder per series_ (e.g. `One Pace`).
-3. Ensure that the `One Pace` series folder contains _one folder per arc/season_, (e.g. `[One Pace][1-7] Romance Dawn [1080p]`).
-4. Ensure that the video files are placed _within the respective arc/season folder_.
-5. Replace all metadata for the library (see the [Outdated metadata](#Outdated-metadata) section).
+2. Crea la carpeta del plugin:
 
-Jellyfin expects a folder for both the series and each of the seasons/arcs. That means that you can't put your arcs directly into the library if you made one specifically for One Pace.
+   **Linux nativo / macOS**
+   ```bash
+   mkdir -p ~/.local/share/jellyfin/plugins/OnePace_3.0.0.0
+   ```
 
-This **doesn't work**, because the series folder is missing:
+   **Docker (`jellyfin/jellyfin` o `linuxserver/jellyfin`)**
+   ```bash
+   mkdir -p /path/to/jellyfin/config/plugins/OnePace_3.0.0.0
+   ```
+
+   **Windows**
+   ```
+   %APPDATA%\Jellyfin\plugins\OnePace_3.0.0.0\
+   ```
+
+3. Copia el DLL:
+   ```bash
+   cp dist/JWueller.Jellyfin.OnePace.dll ~/.local/share/jellyfin/plugins/OnePace_3.0.0.0/
+   ```
+
+4. **Arranca Jellyfin.**
+
+5. Ve a **Dashboard → Plugins** — deberías ver "One Pace" en la lista.
+
+---
+
+## Organizar tu biblioteca
+
+Para que el plugin reconozca los archivos, deben seguir la convención de nombres de One Pace:
 
 ```
-/media/One Pace/[One Pace][1-7] Romance Dawn [1080p]/[One Pace][1] Romance Dawn 01 [1080p][D767799C].mkv
-^^^^^^^^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-library         season/arc                           episode
+One Pace/
+├── [One Pace][1-3] Romance Dawn [1080p][HASH]/      ← carpeta de arco
+│   ├── [One Pace][1] Romance Dawn 01 [1080p][HASH].mkv
+│   ├── [One Pace][1] Romance Dawn 02 [1080p][HASH].mkv
+│   └── [One Pace][1] Romance Dawn 03 [1080p][HASH].mkv
+├── [One Pace][4-7] Orange Town [1080p][HASH]/
+│   └── ...
 ```
 
-In this case, you would need an additional season folder at the root of the library:
+En Jellyfin:
+- Crea una biblioteca de tipo **Series**.
+- Activa el proveedor de metadatos **One Pace** (y desactiva TheTVDB/TheMovieDB para esta biblioteca para evitar conflictos).
 
-```
-/media/One Pace/One Pace/[One Pace][1-7] Romance Dawn [1080p]/[One Pace][1] Romance Dawn 01 [1080p][D767799C].mkv
-^^^^^^^^^^^^^^^ ^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-library         series   season/arc                           episode
-```
+---
 
+## Créditos
 
-### Outdated metadata
-
-If you are experiencing issues with outdated/partial data, please try explicitly replacing all metadata. This applies to Jellyfin in general and isn't specific to this plugin.
-
-1. Press the three dots on the library.
-2. Select "Refresh metadata".
-3. Select "Replace all metadata" from the dropdown.
-4. Check "Replace existing images", if desired.
-5. Click the "Refresh" button.
-6. Wait for the scan to finish.
+- Plugin original: [jwueller/jellyfin-plugin-onepace](https://github.com/jwueller/jellyfin-plugin-onepace) — GPL-3.0
+- Datos y carátulas: [onepace.net](https://onepace.net/)

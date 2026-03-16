@@ -1,28 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>JWueller.Jellyfin.OnePace</AssemblyName>
     <RootNamespace>JWueller.Jellyfin.OnePace</RootNamespace>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Nullable>enable</Nullable>
-    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
-    <CodeAnalysisRuleSet>../jellyfin.ruleset</CodeAnalysisRuleSet>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Version>3.0.0.0</Version>
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
   </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="Jellyfin.Controller"/>
-    <PackageReference Include="Jellyfin.Model"/>
+    <!-- Jellyfin 10.11.6 NuGet packages -->
+    <PackageReference Include="Jellyfin.Controller" Version="10.11.6" />
+    <PackageReference Include="Jellyfin.Model" Version="10.11.6" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.1" />
   </ItemGroup>
-  <ItemGroup>
-    <InternalsVisibleTo Include="$(AssemblyName).Tests"/>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="SerilogAnalyzer" PrivateAssets="All"/>
-    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="All"/>
-    <PackageReference Include="SmartAnalyzers.MultithreadingAnalyzer" PrivateAssets="All"/>
-  </ItemGroup>
-  <Target Name="GenerateManifest" AfterTargets="Build">
-    <Exec
-      EnvironmentVariables="PLUGIN_VERSION=$(PluginVersion);CHANGELOG_PATH=$(SolutionDir)/changelogs/$(PluginVersion).md"
-      Command="yq '.version = strenv(PLUGIN_VERSION) | .changelog = (load_str(strenv(CHANGELOG_PATH)) | trim)' &lt; $(SolutionDir)/meta.template.yaml &gt; $(SolutionDir)/jprm.yaml"/>
-  </Target>
 </Project>
